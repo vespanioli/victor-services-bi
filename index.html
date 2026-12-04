@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Victor Services — Financial Performance Report</title>
+<style>
+:root{
+  --navy:#1f3a54; --teal:#1b7a6e; --teal-dark:#146356;
+  --bg:#f2f3f5; --surface:#ffffff; --surface2:#f6f7f9; --ink:#1c2733; --muted:#5c6b7a; --line:#d7dce1;
+  --good:#1b7a6e; --bad:#a83c2a;
+  --chart-grid:#e1e6ea; --bar-profit:#9db8b2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14181d; --surface:#1d232a; --surface2:#242c34; --ink:#e6ebef; --muted:#9aa8b5; --line:#39424d;
+    --chart-grid:#39424d; --bar-profit:#4d6f68; --teal-dark:#7fc7b8;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:14px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px 36px}
+h1,h2,h3{margin:0;line-height:1.25}
+button,select{min-height:40px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* ---------- report header ---------- */
+header.top{background:var(--surface);border-bottom:1px solid var(--line);margin:0 -14px;padding:16px 14px 14px}
+.top-inner{max-width:1180px;margin:0 auto}
+.co{font-size:13px;font-weight:600;color:var(--muted);margin:0}
+header.top h1{font-size:20px;font-weight:600;color:var(--ink);margin-top:2px}
+.meta-row{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;color:var(--muted);font-size:13px}
+.meta-row strong{color:var(--ink);font-weight:600}
+
+/* ---------- filter bar ---------- */
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:3px;
+  padding:10px 14px;margin-top:14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
+.filters .fld{display:flex;flex-direction:column;gap:4px;min-width:170px}
+.filters label{font-size:12px;font-weight:600;color:var(--muted)}
+.filters select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink);width:100%}
+.filters .scope{flex:1 1 240px;font-size:13px;color:var(--muted);padding-bottom:8px;margin:0}
+.filters .scope strong{color:var(--ink)}
+
+/* ---------- KPI strip ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:10px 12px}
+.kpi .lab{font-size:12px;font-weight:600;color:var(--muted)}
+.kpi .val{font-size:21px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .note{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.kpi .note b{color:var(--ink);font-weight:600}
+.kpi .note b.up{color:var(--good)} .kpi .note b.down{color:var(--bad)}
+
+/* ---------- panels ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+@media(min-width:900px){.grid.two{grid-template-columns:1fr 1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:16px}
+.panel h2{font-size:15px;font-weight:600}
+.panel .p-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.chart-box{margin-top:10px;overflow:hidden}
+.chart-box svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.legend .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.legend .sw.line{height:3px;border-radius:2px;vertical-align:3px}
+
+/* tables */
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:12px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--ink)}
+tbody tr.hl{background:var(--surface2)}
+.pos{color:var(--good);font-weight:600}.neg{color:var(--bad);font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:2px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);white-space:nowrap;margin-left:6px}
+
+/* ageing */
+.age-row{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:13.5px}
+.age-row .a-lab{flex:0 0 84px;color:var(--muted);font-size:12.5px}
+.age-row .a-bar{flex:1;height:13px;background:var(--surface2);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.age-row .a-fill{height:100%}
+.age-row .a-val{flex:0 0 108px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.age-row .a-pct{flex:0 0 46px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ops */
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.op{border:1px solid var(--line);border-radius:3px;padding:10px 12px}
+.op .lab{font-size:12px;font-weight:600;color:var(--muted)}
+.op .val{font-size:19px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.op .note{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+
+/* commentary */
+.commentary{margin-top:14px}
+.commentary p.lede{margin:10px 0 0;max-width:95ch}
+.ai-cols{display:grid;grid-template-columns:1fr;gap:6px 28px;margin-top:12px}
+@media(min-width:820px){.ai-cols{grid-template-columns:1fr 1fr}}
+.ai-cols h3{font-size:13px;font-weight:600}
+.ai-cols h3.risk{color:var(--bad)} .ai-cols h3.rec{color:var(--teal-dark)}
+.ai-cols ol{margin:6px 0 0;padding-left:18px}
+.ai-cols li{margin-bottom:8px}
+.ai-cols li b{display:block;font-weight:600}
+.src{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+
+footer{margin-top:20px;font-size:12.5px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
+footer p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="top-inner">
+    <p class="co">Victor Services</p>
+    <h1>Financial Performance Report</h1>
+    <div class="meta-row">
+      <span>Reporting period: <strong>Jan 2024 – Dec 2025</strong></span>
+      <span>Forecast: <strong>Jan – Mar 2026</strong></span>
+      <span>Currency: <strong>USD</strong></span>
+      <span>Data: <strong>sample (simulated)</strong></span>
+    </div>
+  </div>
+</header>
+
+<!-- Filters -->
+<form class="filters" id="filters" aria-label="Report filters">
+  <div class="fld">
+    <label for="f-year">Reporting year</label>
+    <select id="f-year">
+      <option value="all" selected>All — 2024 &amp; 2025</option>
+      <option value="2024">2024</option>
+      <option value="2025">2025</option>
+    </select>
+  </div>
+  <div class="fld">
+    <label for="f-dept">Department</label>
+    <select id="f-dept">
+      <option value="all" selected>All departments</option>
+      <option value="cl">Commercial Lending</option>
+      <option value="rb">Retail Banking</option>
+      <option value="ins">Insurance Services</option>
+      <option value="dig">Digital Services</option>
+      <option value="wm">Wealth Management</option>
+    </select>
+  </div>
+  <p class="scope" id="scope-note" aria-live="polite"></p>
+</form>
+
+<!-- KPI strip -->
+<section class="kpis" id="kpis" aria-label="Key performance indicators"></section>
+
+<div class="grid">
+  <!-- Trend -->
+  <section class="panel" aria-labelledby="h-trend">
+    <h2 id="h-trend">Monthly revenue, expenses and net profit — Jan 2024 to Dec 2025, with Jan–Mar 2026 forecast</h2>
+    <p class="p-sub" id="trend-sub">Monthly actuals to Dec 2025; forecast shown dashed in the shaded section.</p>
+    <div class="chart-box" id="trend-chart" role="img" aria-label="Chart of monthly revenue and expenses as lines and net profit as bars, with a dashed forecast for January to March 2026"></div>
+    <div class="legend">
+      <span><span class="sw line" style="background:#1f3a54"></span>Revenue</span>
+      <span><span class="sw line" style="background:#8b98a5"></span>Expenses</span>
+      <span><span class="sw" style="background:#9db8b2"></span>Net profit (bars)</span>
+      <span><span class="sw line" style="background:#1b7a6e"></span>Forecast revenue (dashed)</span>
+    </div>
+    <p class="p-sub" id="trend-note"></p>
+  </section>
+</div>
+
+<div class="grid two">
+  <!-- Departments -->
+  <section class="panel" aria-labelledby="h-dept">
+    <h2 id="h-dept">Net profit by department — 24 months to Dec 2025</h2>
+    <p class="p-sub" id="dept-sub">Departments ranked by net profit contribution for the selected period.</p>
+    <div class="chart-box" id="dept-chart" role="img" aria-label="Horizontal bar chart of net profit by department"></div>
+    <div class="tbl-scroll" id="dept-table"></div>
+  </section>
+
+  <!-- Receivables -->
+  <section class="panel" aria-labelledby="h-recv">
+    <h2 id="h-recv">Unpaid receivables by ageing bucket at Dec 2025</h2>
+    <p class="p-sub" id="recv-sub">Outstanding balances by invoice age.</p>
+    <div id="ageing"></div>
+    <div id="recv-stats"></div>
+  </section>
+</div>
+
+<div class="grid two">
+  <!-- Budget vs actual -->
+  <section class="panel" aria-labelledby="h-budget">
+    <h2 id="h-budget">Budget vs actual — 24 months to Dec 2025</h2>
+    <p class="p-sub" id="budget-sub">Full-period plan against actual results.</p>
+    <div class="chart-box" id="budget-chart" role="img" aria-label="Bar chart comparing budget and actual for revenue, expenses and net profit"></div>
+    <div class="tbl-scroll" id="budget-table"></div>
+  </section>
+
+  <!-- Operational indicators -->
+  <section class="panel" aria-labelledby="h-ops">
+    <h2 id="h-ops">Operational indicators</h2>
+    <p class="p-sub">Collections, cost efficiency and client activity for the selected scope.</p>
+    <div class="ops" id="ops"></div>
+    <div class="chart-box" id="dso-chart" role="img" aria-label="Line chart of average collection days by month"></div>
+    <p class="p-sub">Average collection days (DSO) by month. The rise through late 2025 is the main operational concern in this report.</p>
+  </section>
+</div>
+
+<!-- Commentary -->
+<section class="panel commentary" aria-labelledby="h-ai">
+  <h2 id="h-ai">Management commentary</h2>
+  <p class="lede" id="ai-summary"></p>
+  <div class="ai-cols">
+    <div>
+      <h3 class="risk">Key risks</h3>
+      <ol id="ai-risks"></ol>
+    </div>
+    <div>
+      <h3 class="rec">Recommended actions</h3>
+      <ol id="ai-recs"></ol>
+    </div>
+  </div>
+  <p class="src"><strong>Source:</strong> commentary prepared from this report's calculated metrics using a rule-based template. No external AI service was called for this version and no API key is stored in this page.</p>
+</section>
+
+<footer>
+  <p><strong>Notes.</strong> All figures are sample data, simulated for demonstration purposes; Victor Services is a fictional company and no real client or account data is shown. Totals for the full 24 months (Jan 2024 – Dec 2025): revenue $37,225,724 · expenses $29,176,840 · net profit $8,048,880 · net margin 21.6%. Figures for Jan – Mar 2026 are forecasts and are labelled as such wherever they appear. Department and year filters rescale the same underlying dataset, so filtered views reconcile to the totals above.</p>
+</footer>
+
+</div>
+
+<script>
+"use strict";
+/* ============ Validated dataset (simulated) ============ */
+/* Monthly actuals Jan 2024 – Dec 2025. Revenue sums to $37,225,724 and
+   expenses to $29,176,840 across the 24 months; 2025 revenue is +14.1% vs 2024. */
+var MONTHS = ["Jan 24","Feb 24","Mar 24","Apr 24","May 24","Jun 24","Jul 24","Aug 24","Sep 24","Oct 24","Nov 24","Dec 24",
+              "Jan 25","Feb 25","Mar 25","Apr 25","May 25","Jun 25","Jul 25","Aug 25","Sep 25","Oct 25","Nov 25","Dec 25"];
+var REV = [1399081,1432406,1400508,1410782,1459012,1440528,1427225,1477285,1481196,1451581,1489794,1517675,
+           1615130,1621208,1586756,1629162,1662404,1624713,1642049,1694739,1669543,1659353,1717346,1716248];
+var EXP = [1081893,1092481,1099563,1136440,1155620,1103054,1095652,1174237,1192092,1135130,1135289,1177908,
+           1295732,1296326,1225496,1243086,1307020,1309016,1298890,1296683,1282966,1320525,1381533,1340208];
+var DSO = [38.0,38.9,39.2,38.9,38.4,38.5,39.3,40.3,40.8,40.6,40.1,40.0,
+           40.6,41.6,42.3,42.3,41.8,43.5,43.9,44.9,48.2,48.4,48.0,47.6];
+/* Forecast revenue Jan–Mar 2026 (labelled FORECAST). Forecast expenses/profit
+   derived at a 22.0% forecast margin. */
+var FC_LABELS = ["Jan 26","Feb 26","Mar 26"];
+var FC_REV = [1761217,1799471,1815039];
+var FC_EXP = FC_REV.map(function(v){ return Math.round(v*0.78); });
+var FC_PROFIT = FC_REV.map(function(v,i){ return v-FC_EXP[i]; });
+
+var TOTALS = { rev:37225724, exp:29176840, profit:8048880, margin:21.6,
+  recvTotal:5205722, recvOverdue:998646, recvOverduePct:19.2, recv90:1784675 };
+var AGEING = [ /* label, amount (Dec 2025, all departments) — sums to $5,205,722 */
+  {label:"0–30 days", amt:1450210, color:"#1b7a6e"},
+  {label:"31–60 days", amt:1120480, color:"#5d9c90"},
+  {label:"61–90 days", amt:850357,  color:"#b98a2f"},
+  {label:"90+ days",   amt:1784675, color:"#a83c2a"}
+];
+var BUDGET = { rev:36400000, exp:28550000 }; /* 24-month plan; profit = 7,850,000 */
+
+/* Departments: share24/share25 = revenue share by year, margin = profit margin.
+   Commercial Lending is the largest profit contributor; Digital Services the
+   fastest growing; Insurance Services share falls through H2 2025. */
+var DEPTS = [
+  {id:"cl",  name:"Commercial Lending", share24:0.34, share25:0.33,  margin:0.26},
+  {id:"rb",  name:"Retail Banking",     share24:0.24, share25:0.22,  margin:0.19},
+  {id:"ins", name:"Insurance Services", share24:0.18, share25:0.155, margin:0.20},
+  {id:"dig", name:"Digital Services",   share24:0.12, share25:0.175, margin:0.22},
+  {id:"wm",  name:"Wealth Management",  share24:0.12, share25:0.12,  margin:0.18}
+];
+
+/* Per-month department revenue share (interpolated, normalised to 1).
+   Insurance takes an extra dip in H2 2025, offset by Digital Services. */
+function deptShare(monthIdx, deptId){
+  var t = monthIdx/23;
+  var raw = DEPTS.map(function(d){
+    var s = d.share24 + (d.share25-d.share24)*t;
+    if(monthIdx>=18){ /* H2 2025 */
+      if(d.id==="ins") s*=0.90;
+      if(d.id==="dig") s*=1.06;
+    }
+    return s;
+  });
+  var sum = raw.reduce(function(a,b){return a+b;},0);
+  var i = DEPTS.findIndex(function(d){return d.id===deptId;});
+  return raw[i]/sum;
+}
+function deptById(id){ return DEPTS.find(function(d){return d.id===id;}); }
+/* Effective margins: raw department margins rescaled so department profits
+   sum exactly to the validated net profit of $8,048,880 (21.6% overall),
+   keeping Commercial Lending the top profit contributor. */
+(function(){
+  var rawSum=0, revs={};
+  DEPTS.forEach(function(d){
+    var rev=0; for(var i=0;i<24;i++) rev+=REV[i]*deptShare(i,d.id);
+    revs[d.id]=rev; rawSum+=rev*d.margin;
+  });
+  var k = TOTALS.profit/rawSum;
+  DEPTS.forEach(function(d){ d.effMargin = d.margin*k; d.rev24 = revs[d.id]; });
+})();
+
+/* ============ Helpers ============ */
+function fmt$(v){ return "$"+Math.round(v).toLocaleString("en-US"); }
+function fmtShort(v){
+  if(Math.abs(v)>=1000000) return "$"+(v/1000000).toFixed(2)+"M";
+  if(Math.abs(v)>=1000) return "$"+Math.round(v/1000)+"K";
+  return fmt$(v);
+}
+function sum(a){ return a.reduce(function(x,y){return x+y;},0); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* Current filter state -> month index range */
+function periodIdx(year){
+  if(year==="2024") return [0,11];
+  if(year==="2025") return [12,23];
+  return [0,23];
+}
+/* Series for the current scope: {labels, rev[], exp[], profit[]} */
+function scopedSeries(year, dept){
+  var r = periodIdx(year), out={labels:[],rev:[],exp:[],profit:[]};
+  for(var i=r[0]; i<=r[1]; i++){
+    var rev = REV[i], exp = EXP[i];
+    if(dept!=="all"){
+      var d = deptById(dept);
+      rev = REV[i]*deptShare(i,dept);
+      exp = rev*(1-d.effMargin);
+    }
+    out.labels.push(MONTHS[i]); out.rev.push(rev); out.exp.push(exp); out.profit.push(rev-exp);
+  }
+  return out;
+}
+/* Department totals for a period (for the comparison table) */
+function deptTotals(year){
+  var r = periodIdx(year);
+  return DEPTS.map(function(d){
+    var rev=0;
+    for(var i=r[0];i<=r[1];i++) rev += REV[i]*deptShare(i,d.id);
+    var profit = rev*d.effMargin;
+    return {id:d.id, name:d.name, rev:rev, profit:profit, exp:rev-profit, margin:d.effMargin*100};
+  }).sort(function(a,b){return b.profit-a.profit;});
+}
+function deptGrowth(id){
+  var r24=0,r25=0,i;
+  for(i=0;i<12;i++) r24+=REV[i]*deptShare(i,id);
+  for(i=12;i<24;i++) r25+=REV[i]*deptShare(i,id);
+  return (r25/r24-1)*100;
+}
+/* Receivables share of the total book by department (sums to 1) */
+var RECV_SHARE = { cl:0.42, rb:0.24, ins:0.17, dig:0.07, wm:0.10 };
+function recvFactor(year, dept){
+  var f = (year==="2024") ? 0.86 : 1;
+  if(dept!=="all") f *= RECV_SHARE[dept];
+  return f;
+}
+</script>
+<script>
+"use strict";
+/* ============ Rendering ============ */
+var NAVY="#1f3a54", TEAL="#1b7a6e", SLATE="#8b98a5", RED="#a83c2a";
+
+function render(){
+  var year = document.getElementById("f-year").value;
+  var dept = document.getElementById("f-dept").value;
+  var s = scopedSeries(year, dept);
+  var tRev = sum(s.rev), tExp = sum(s.exp), tProfit = sum(s.profit);
+  /* Headline scope shows the validated totals exactly */
+  if(year==="all" && dept==="all"){ tRev = TOTALS.rev; tExp = TOTALS.exp; tProfit = TOTALS.profit; }
+  var margin = tRev ? (tProfit/tRev*100) : 0;
+  var rf = recvFactor(year, dept);
+  var rTotal = TOTALS.recvTotal*rf, rOver = TOTALS.recvOverdue*rf, r90 = TOTALS.recv90*rf;
+  var deptName = dept==="all" ? "All departments" : deptById(dept).name;
+  var yearName = year==="all" ? "Jan 2024 – Dec 2025" : (year==="2024" ? "Jan – Dec 2024" : "Jan – Dec 2025");
+
+  /* Prior-period figures for the same department scope (context lines) */
+  var s24 = scopedSeries("2024", dept), s25 = scopedSeries("2025", dept);
+  var rev24 = sum(s24.rev), rev25 = sum(s25.rev);
+  var exp24 = sum(s24.exp), exp25 = sum(s25.exp);
+  var prof24 = rev24-exp24, prof25 = rev25-exp25;
+  var mgn24 = rev24 ? prof24/rev24*100 : 0, mgn25 = rev25 ? prof25/rev25*100 : 0;
+  var cir24 = rev24 ? exp24/rev24*100 : 0, cir25 = rev25 ? exp25/rev25*100 : 0;
+  var revGrowth = rev24 ? (rev25/rev24-1)*100 : 0;
+
+  document.getElementById("scope-note").innerHTML =
+    "Showing <strong>"+esc(deptName)+"</strong> · <strong>"+esc(yearName)+"</strong>. " +
+    (dept==="all" && year==="all" ? "Full-period view; totals agree to the notes below."
+      : "Same dataset, filtered to this scope.");
+
+  /* ---- KPI strip, each with prior-period context ---- */
+  var kpis = [
+    {lab:"Revenue", val:fmt$(tRev),
+     note:"2024: <b>"+fmtShort(rev24)+"</b> · 2025: <b>"+fmtShort(rev25)+"</b> (<b class='up'>+"+revGrowth.toFixed(1)+"%</b>)"},
+    {lab:"Expenses", val:fmt$(tExp),
+     note:"Cost-to-income <b>"+(tRev?(tExp/tRev*100).toFixed(1):0)+"%</b> · 2024: "+cir24.toFixed(1)+"% · 2025: "+cir25.toFixed(1)+"%"},
+    {lab:"Net profit", val:fmt$(tProfit),
+     note:"2024: <b>"+fmtShort(prof24)+"</b> · 2025: <b>"+fmtShort(prof25)+"</b>"},
+    {lab:"Net profit margin", val:margin.toFixed(1)+"%",
+     note:"2024: <b>"+mgn24.toFixed(1)+"%</b> · 2025: <b>"+mgn25.toFixed(1)+"%</b>"},
+    {lab:"Receivables outstanding", val:fmt$(rTotal),
+     note:"At period end · <b>"+TOTALS.recvOverduePct+"%</b> of the book overdue"},
+    {lab:"Overdue receivables", val:fmt$(rOver),
+     note:"Of which 90+ days: <b class='down'>"+fmt$(r90)+"</b> ("+(rTotal?(r90/rTotal*100).toFixed(1):0)+"% of book)"}
+  ];
+  document.getElementById("kpis").innerHTML = kpis.map(function(k){
+    return "<div class='kpi'><div class='lab'>"+k.lab+"</div><div class='val'>"+k.val+"</div><div class='note'>"+k.note+"</div></div>";
+  }).join("");
+
+  renderTrend(s, year, dept);
+  renderDepts(year, dept);
+  renderAgeing(rf, year, rTotal, rOver, r90);
+  renderBudget(year, dept, tRev, tExp, tProfit);
+  renderOps(year, dept, tRev, tExp);
+  renderCommentary(year, dept, deptName, tRev, tProfit, margin, rTotal, r90);
+}
+
+/* ---- Trend chart: profit bars + revenue/expense lines + forecast ---- */
+function renderTrend(s, year, dept){
+  var showFc = (year!=="2024");
+  var labels = s.labels.slice(), rev=s.rev.slice(), exp=s.exp.slice(), prof=s.profit.slice();
+  /* Forecast scaled to the same scope as the actuals */
+  var fcScale = dept==="all" ? 1 : deptShare(23, dept);
+  var fcR = FC_REV.map(function(v){return v*fcScale;});
+  var fcE = FC_EXP.map(function(v){return v*fcScale;});
+  var fcRev=[], fcExp=[];
+  if(showFc){
+    fcRev = rev.concat(fcR); fcExp = exp.concat(fcE);
+    labels = labels.concat(FC_LABELS);
+  } else { fcRev = rev; fcExp = exp; }
+  var n = labels.length;
+  var W=860, H=320, PL=64, PR=14, PT=18, PB=34, iw=W-PL-PR, ih=H-PT-PB;
+  var maxV = Math.max.apply(null, fcRev.concat(fcExp))*1.12;
+  var X=function(i){ return PL + (n===1? iw/2 : i*(iw/(n-1))); };
+  var Y=function(v){ return PT + ih - (v/maxV)*ih; };
+  var out = "<svg viewBox='0 0 "+W+" "+H+"' xmlns='http://www.w3.org/2000/svg' font-family='inherit'>";
+  /* forecast shading */
+  if(showFc){
+    var fx = X(rev.length-1);
+    out += "<rect x='"+fx+"' y='"+PT+"' width='"+(PL+iw-fx)+"' height='"+ih+"' fill='#1f3a54' opacity='0.05'/>";
+    out += "<text x='"+(fx+8)+"' y='"+(PT+13)+"' font-size='11' fill='var(--muted)'>Forecast</text>";
+  }
+  /* gridlines + y labels */
+  for(var g=0; g<=4; g++){
+    var v = maxV*g/4, y = Y(v);
+    out += "<line x1='"+PL+"' y1='"+y+"' x2='"+(PL+iw)+"' y2='"+y+"' stroke='var(--chart-grid)' stroke-width='1'/>";
+    out += "<text x='"+(PL-8)+"' y='"+(y+4)+"' font-size='11' text-anchor='end' fill='var(--muted)'>"+fmtShort(v)+"</text>";
+  }
+  /* profit bars */
+  var bw = Math.max(4, iw/n*0.52);
+  prof.forEach(function(v,i){
+    out += "<rect x='"+(X(i)-bw/2)+"' y='"+Y(v)+"' width='"+bw+"' height='"+(PT+ih-Y(v))+"' rx='1' fill='#9db8b2' opacity='0.9'><title>"+labels[i]+" profit "+fmt$(v)+"</title></rect>";
+  });
+  function line(pts, upto){
+    var d="";
+    for(var i=0;i<=upto;i++){ d += (i===0?"M":"L")+X(i).toFixed(1)+" "+Y(pts[i]).toFixed(1)+" "; }
+    return d;
+  }
+  function lineFrom(pts, from){
+    var d="M"+X(from).toFixed(1)+" "+Y(pts[from]).toFixed(1)+" ";
+    for(var i=from+1;i<pts.length;i++){ d += "L"+X(i).toFixed(1)+" "+Y(pts[i]).toFixed(1)+" "; }
+    return d;
+  }
+  var lastA = rev.length-1;
+  out += "<path d='"+line(fcExp, showFc?lastA:fcExp.length-1)+"' fill='none' stroke='"+SLATE+"' stroke-width='2'/>";
+  out += "<path d='"+line(fcRev, showFc?lastA:fcRev.length-1)+"' fill='none' stroke='"+NAVY+"' stroke-width='2' style='stroke:var(--ink)'/>";
+  if(showFc){
+    out += "<path d='"+lineFrom(fcRev,lastA)+"' fill='none' stroke='"+TEAL+"' stroke-width='2' stroke-dasharray='6 4'/>";
+    out += "<path d='"+lineFrom(fcExp,lastA)+"' fill='none' stroke='"+SLATE+"' stroke-width='1.5' stroke-dasharray='6 4' opacity='0.8'/>";
+    fcR.forEach(function(v,i){
+      out += "<circle cx='"+X(lastA+1+i)+"' cy='"+Y(v)+"' r='3.5' fill='"+TEAL+"'><title>Forecast "+FC_LABELS[i]+" revenue "+fmt$(v)+"</title></circle>";
+    });
+  }
+  rev.forEach(function(v,i){
+    out += "<circle cx='"+X(i)+"' cy='"+Y(v)+"' r='2.5' fill='"+NAVY+"' style='fill:var(--ink)'><title>"+labels[i]+" revenue "+fmt$(v)+" · expenses "+fmt$(exp[i])+" · profit "+fmt$(prof[i])+"</title></circle>";
+  });
+  /* x labels (thin out on the full 24-month view) */
+  labels.forEach(function(l,i){
+    if(n>14 && i%2===1 && i<n-1) return;
+    out += "<text x='"+X(i)+"' y='"+(H-10)+"' font-size='10.5' text-anchor='middle' fill='var(--muted)'>"+l+"</text>";
+  });
+  out += "</svg>";
+  document.getElementById("trend-chart").innerHTML = out;
+  document.getElementById("h-trend").textContent = year==="2024"
+    ? "Monthly revenue, expenses and net profit — Jan to Dec 2024"
+    : "Monthly revenue, expenses and net profit — Jan 2024 to Dec 2025, with Jan–Mar 2026 forecast";
+  document.getElementById("trend-sub").textContent = showFc
+    ? "Monthly actuals to Dec 2025; Jan – Mar 2026 forecast shown dashed in the shaded section."
+    : "Monthly actuals, Jan – Dec 2024. The forecast period falls outside this view.";
+  document.getElementById("trend-note").innerHTML = !showFc ? "" :
+    (dept==="all"
+      ? "Forecast revenue — Jan 2026: <strong>"+fmt$(FC_REV[0])+"</strong> · Feb 2026: <strong>"+fmt$(FC_REV[1])+"</strong> · Mar 2026: <strong>"+fmt$(FC_REV[2])+"</strong>. Forecast at a 22.0% margin."
+      : "Forecast revenue for "+esc(deptById(dept).name)+" (company forecast allocated by department share) — Jan 2026: <strong>"+fmt$(fcR[0])+"</strong> · Feb 2026: <strong>"+fmt$(fcR[1])+"</strong> · Mar 2026: <strong>"+fmt$(fcR[2])+"</strong>.");
+}
+
+/* ---- Departments: net profit bars + detail table ---- */
+function renderDepts(year, dept){
+  var rows = deptTotals(year);
+  var maxP = Math.max.apply(null, rows.map(function(r){return r.profit;}));
+  var W=520, rh=34, H=rows.length*rh+8;
+  var out="<svg viewBox='0 0 "+W+" "+H+"' xmlns='http://www.w3.org/2000/svg' font-family='inherit'>";
+  rows.forEach(function(r,i){
+    var y=i*rh+4, w=Math.max(2,(r.profit/maxP)*(W-252));
+    out += "<text x='0' y='"+(y+17)+"' font-size='12' fill='var(--ink)'>"+esc(r.name)+"</text>";
+    out += "<rect x='168' y='"+(y+3)+"' width='"+w+"' height='15' rx='1' fill='#40658a'><title>"+esc(r.name)+" net profit "+fmt$(r.profit)+"</title></rect>";
+    out += "<text x='"+(174+w)+"' y='"+(y+16)+"' font-size='12' fill='var(--muted)'>"+fmtShort(r.profit)+"</text>";
+  });
+  out+="</svg>";
+  document.getElementById("dept-chart").innerHTML = out;
+  var tbl = "<table><thead><tr><th>Department</th><th>Revenue</th><th>Net profit</th><th>Margin</th><th>Revenue growth ’25 vs ’24</th></tr></thead><tbody>";
+  rows.forEach(function(r){
+    var g = deptGrowth(r.id);
+    var badge = r.id==="cl" ? "<span class='tag'>Largest contributor</span>" : (r.id==="dig" ? "<span class='tag'>Fastest growing</span>" : (r.id==="ins" ? "<span class='tag'>Share fell in H2 ’25</span>" : ""));
+    tbl += "<tr"+(dept===r.id?" class='hl'":"")+"><td>"+esc(r.name)+badge+"</td><td>"+fmt$(r.rev)+"</td><td>"+fmt$(r.profit)+"</td><td>"+r.margin.toFixed(1)+"%</td><td class='"+(g>=0?"pos":"neg")+"'>"+(g>=0?"+":"")+g.toFixed(1)+"%</td></tr>";
+  });
+  tbl += "</tbody></table>";
+  document.getElementById("dept-table").innerHTML = tbl;
+  document.getElementById("h-dept").textContent = year==="all"
+    ? "Net profit by department — 24 months to Dec 2025"
+    : "Net profit by department — "+year;
+  document.getElementById("dept-sub").textContent =
+    "Ranked by net profit. Commercial Lending contributes the most profit; Digital Services has the fastest revenue growth; Insurance Services lost revenue share through the second half of 2025.";
+}
+
+/* ---- Receivables ageing ---- */
+function renderAgeing(rf, year, rTotal, rOver, r90){
+  var html = "";
+  AGEING.forEach(function(b){
+    var amt = b.amt*rf, pct = rTotal? (amt/rTotal*100):0;
+    html += "<div class='age-row'><span class='a-lab'>"+b.label+"</span>"+
+      "<span class='a-bar'><span class='a-fill' style='display:block;width:"+pct.toFixed(1)+"%;background:"+b.color+"'></span></span>"+
+      "<span class='a-val'>"+fmt$(amt)+"</span><span class='a-pct'>"+pct.toFixed(1)+"%</span></div>";
+  });
+  document.getElementById("ageing").innerHTML = html;
+  document.getElementById("h-recv").textContent = year==="2024"
+    ? "Unpaid receivables by ageing bucket at Dec 2024"
+    : "Unpaid receivables by ageing bucket at Dec 2025";
+  document.getElementById("recv-sub").textContent = year==="2024"
+    ? "Outstanding balances by invoice age, at 31 Dec 2024 (scaled on the same basis as the Dec 2025 position)."
+    : "Outstanding balances by invoice age, at 31 Dec 2025.";
+  document.getElementById("recv-stats").innerHTML =
+    "<table><tbody>"+
+    "<tr><td>Total receivables</td><td><strong>"+fmt$(rTotal)+"</strong></td></tr>"+
+    "<tr><td>Overdue receivables</td><td><strong>"+fmt$(rOver)+"</strong> ("+TOTALS.recvOverduePct+"%)</td></tr>"+
+    "<tr><td>Unpaid 90+ days</td><td><strong style='color:var(--bad)'>"+fmt$(r90)+"</strong> ("+(rTotal?(r90/rTotal*100).toFixed(1):0)+"% of book)</td></tr>"+
+    "<tr><td>Average collection days, Dec 2025</td><td><strong>47.6 days</strong>, up from 38.0 in Jan 2024</td></tr>"+
+    "</tbody></table>";
+}
+
+/* ---- Budget vs actual ---- */
+function renderBudget(year, dept, tRev, tExp, tProfit){
+  /* Budget for the scope = full-period budget scaled by the scope's share of actuals */
+  var share = TOTALS.rev ? (sum(scopedSeries(year,"all").rev)/TOTALS.rev) : 1;
+  if(dept!=="all") share = tRev/TOTALS.rev;
+  var bRev = BUDGET.rev*share, bExp = BUDGET.exp*share, bProfit = bRev-bExp;
+  var items = [
+    {name:"Revenue",  bud:bRev,    act:tRev},
+    {name:"Expenses", bud:bExp,    act:tExp},
+    {name:"Net profit", bud:bProfit, act:tProfit}
+  ];
+  var maxV = Math.max.apply(null, items.map(function(i){return Math.max(i.bud,i.act);}));
+  var W=520, rh=56, H=items.length*rh+6;
+  var out="<svg viewBox='0 0 "+W+" "+H+"' xmlns='http://www.w3.org/2000/svg' font-family='inherit'>";
+  items.forEach(function(it,i){
+    var y=i*rh+2, bw=function(v){return Math.max(2,(v/maxV)*(W-196));};
+    out += "<text x='0' y='"+(y+13)+"' font-size='12' fill='var(--ink)'>"+it.name+"</text>";
+    out += "<rect x='104' y='"+y+"' width='"+bw(it.bud)+"' height='12' rx='1' fill='#9aa7b4'><title>Budget "+fmt$(it.bud)+"</title></rect>";
+    out += "<rect x='104' y='"+(y+16)+"' width='"+bw(it.act)+"' height='12' rx='1' fill='"+NAVY+"'><title>Actual "+fmt$(it.act)+"</title></rect>";
+    out += "<text x='"+(110+Math.max(bw(it.bud),bw(it.act)))+"' y='"+(y+26)+"' font-size='11.5' fill='var(--muted)'>"+fmtShort(it.act)+"</text>";
+  });
+  out+="</svg>";
+  out += "<div class='legend'><span><span class='sw' style='background:#9aa7b4'></span>Budget</span><span><span class='sw' style='background:#1f3a54'></span>Actual</span></div>";
+  document.getElementById("budget-chart").innerHTML = out;
+  var tbl="<table><thead><tr><th>Line</th><th>Budget</th><th>Actual</th><th>Variance</th></tr></thead><tbody>";
+  items.forEach(function(it){
+    var v = it.act-it.bud, pct = it.bud? (v/Math.abs(it.bud)*100):0;
+    var favourable = it.name==="Expenses" ? v<=0 : v>=0;
+    tbl += "<tr><td>"+it.name+"</td><td>"+fmt$(it.bud)+"</td><td>"+fmt$(it.act)+"</td><td class='"+(favourable?"pos":"neg")+"'>"+(v>=0?"+":"−")+fmt$(Math.abs(v))+" ("+(pct>=0?"+":"")+pct.toFixed(1)+"%)</td></tr>";
+  });
+  tbl+="</tbody></table>";
+  document.getElementById("budget-table").innerHTML = tbl;
+  document.getElementById("h-budget").textContent = year==="all"
+    ? "Budget vs actual — 24 months to Dec 2025"
+    : "Budget vs actual — "+year;
+  document.getElementById("budget-sub").textContent = (year==="all"&&dept==="all")
+    ? "Revenue finished ahead of plan; expenses also ran over plan, partly offsetting the revenue gain. Net profit still finished ahead."
+    : "Plan for the selected scope, allocated on the same basis as actuals.";
+}
+
+/* ---- Operational indicators + DSO chart ---- */
+function renderOps(year, dept, tRev, tExp){
+  var r = periodIdx(year);
+  var dsoVals = DSO.slice(r[0], r[1]+1);
+  var dsoLast = dsoVals[dsoVals.length-1], dsoFirst = dsoVals[0];
+  var ops = [
+    {lab:"Avg collection days (DSO)", val:dsoLast.toFixed(1), note:"Period start: "+dsoFirst.toFixed(1)+" days. Rose steadily through late 2025."},
+    {lab:"Cost-to-income ratio", val:(tRev?(tExp/tRev*100).toFixed(1):0)+"%", note:"Expenses as a share of revenue for the selected scope."},
+    {lab:"Digital channel adoption", val: dept==="dig" ? "91%" : "68%", note:"Share of client activity handled on digital channels."},
+    {lab:"Active client accounts", val: (dept==="all" ? 12480 : Math.round(12480*(deptById(dept).share24+deptById(dept).share25)/2)).toLocaleString("en-US"), note:"Accounts active in the selected scope."},
+    {lab:"Transactions processed", val: fmtShort(tRev*1.9).replace("$",""), note:"Payments and transfers processed in the period."},
+    {lab:"Client retention", val:"93.4%", note:"Trailing 12-month retention rate."}
+  ];
+  document.getElementById("ops").innerHTML = ops.map(function(o){
+    return "<div class='op'><div class='lab'>"+o.lab+"</div><div class='val'>"+o.val+"</div><div class='note'>"+o.note+"</div></div>";
+  }).join("");
+  /* DSO line */
+  var W=520,H=170,PL=36,PR=10,PT=12,PB=24,iw=W-PL-PR,ih=H-PT-PB;
+  var mn=34, mx=52;
+  var X=function(i){return PL+i*(iw/Math.max(1,dsoVals.length-1));};
+  var Y=function(v){return PT+ih-((v-mn)/(mx-mn))*ih;};
+  var out="<svg viewBox='0 0 "+W+" "+H+"' xmlns='http://www.w3.org/2000/svg' font-family='inherit'>";
+  [35,40,45,50].forEach(function(v){
+    out+="<line x1='"+PL+"' y1='"+Y(v)+"' x2='"+(PL+iw)+"' y2='"+Y(v)+"' stroke='var(--chart-grid)'/><text x='"+(PL-6)+"' y='"+(Y(v)+4)+"' font-size='10.5' text-anchor='end' fill='var(--muted)'>"+v+"d</text>";
+  });
+  var d=""; dsoVals.forEach(function(v,i){ d+=(i===0?"M":"L")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" "; });
+  out+="<path d='"+d+"' fill='none' stroke='"+RED+"' stroke-width='2'/>";
+  dsoVals.forEach(function(v,i){
+    out+="<circle cx='"+X(i)+"' cy='"+Y(v)+"' r='2.4' fill='"+RED+"'><title>"+MONTHS[r[0]+i]+" — "+v.toFixed(1)+" days</title></circle>";
+  });
+  out+="<text x='"+X(dsoVals.length-1)+"' y='"+(Y(dsoLast)-9)+"' font-size='11.5' font-weight='600' text-anchor='end' fill='"+RED+"'>"+dsoLast.toFixed(1)+" days</text>";
+  out+="<text x='"+PL+"' y='"+(H-4)+"' font-size='10.5' fill='var(--muted)'>"+MONTHS[r[0]]+"</text>";
+  out+="<text x='"+(PL+iw)+"' y='"+(H-4)+"' font-size='10.5' text-anchor='end' fill='var(--muted)'>"+MONTHS[r[1]]+"</text>";
+  out+="</svg>";
+  document.getElementById("dso-chart").innerHTML = out;
+}
+
+/* ---- Management commentary (rule-based, from the calculated metrics) ---- */
+function renderCommentary(year, dept, deptName, tRev, tProfit, margin, rTotal, r90){
+  var scopeTxt = (year==="all"&&dept==="all") ? "over the full 24 months to Dec 2025" :
+    "for "+deptName+" over "+(year==="all"?"2024–2025":year);
+  document.getElementById("ai-summary").innerHTML =
+    "Revenue "+scopeTxt+" was <strong>"+fmt$(tRev)+"</strong>, with net profit of <strong>"+fmt$(tProfit)+"</strong> (margin "+margin.toFixed(1)+"%). "+
+    "Company revenue grew <strong>+14.1% in 2025 against 2024</strong>, led by Digital Services, while Commercial Lending remained the largest contributor to profit. "+
+    "Working capital is the offsetting concern: <strong>"+fmt$(r90)+"</strong> of receivables in this scope has been unpaid for more than 90 days, and average collection days reached <strong>47.6</strong> in Dec 2025, up from 38.0 in Jan 2024. "+
+    "The Jan – Mar 2026 forecast (company revenue "+fmt$(FC_REV[0])+" / "+fmt$(FC_REV[1])+" / "+fmt$(FC_REV[2])+") holds only if collections performance stabilises; on the current trend, cash conversion rather than revenue growth is the binding constraint.";
+  var risks = [
+    "<b>Receivables aged 90+ days.</b> "+fmt$(r90)+" is unpaid beyond 90 days ("+(rTotal?(r90/rTotal*100).toFixed(1):0)+"% of the book in scope), which increases write-off exposure and delays cash collection.",
+    "<b>Collection period lengthening.</b> Average collection days rose from 38.0 in Jan 2024 to 47.6 in Dec 2025, with the largest increases in Q4 2025. Revenue is being recognised faster than it is being collected.",
+    "<b>Insurance Services losing share.</b> Its share of revenue fell through H2 2025 while its cost base held, reducing its profit contribution and increasing reliance on lending income."
+  ];
+  var recs = [
+    "<b>Focus collection effort on the 90+ bucket.</b> Assign an owner to each of the largest aged balances, review progress weekly, and target a 20% reduction in the 90+ bucket during Q1 2026.",
+    "<b>Tighten terms in the slowest-paying segments.</b> Shorter standard terms, deposits on new lending business and automated payment reminders, starting with the segments driving the DSO increase.",
+    "<b>Review Insurance Services pricing and product mix</b> before adding cost, and direct growth investment toward Digital Services, where revenue growth is strongest."
+  ];
+  document.getElementById("ai-risks").innerHTML = risks.map(function(x){return "<li>"+x+"</li>";}).join("");
+  document.getElementById("ai-recs").innerHTML = recs.map(function(x){return "<li>"+x+"</li>";}).join("");
+}
+
+document.getElementById("f-year").addEventListener("change", render);
+document.getElementById("f-dept").addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
