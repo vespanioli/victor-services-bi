@@ -1,35 +1,65 @@
-# Victor Services — AI Business Intelligence Platform
+# Victor Services: Business Intelligence Dashboard
 
-**Portfolio project by Victor Espanioli.** All data is **simulated** — Victor Services is a fictional company. No real clients, accounts, or financials.
+A business intelligence project built by Victor Espanioli (Calgary, AB). It turns 24 months of financial data into a working dashboard with revenue, profit, department performance, receivables, budget comparison, and a three month forecast.
 
-An end-to-end BI platform: synthetic 24-month financial data (Jan 2024–Dec 2025) → relational star-schema model → validated KPIs → 3-month forecast → AI-generated management summary, risks, and recommendations → interactive dashboard.
+All data in this project is simulated. Victor Services is a fictional company, and no real clients, accounts, or financial results are used.
 
-## Headline results (simulated, validated)
-- Total revenue **$37,225,724** · Expenses $29,176,840 · Net profit **$8,048,880** · Margin **21.6%**
-- 2025 revenue **+14.1%** vs 2024 · Best profit contributor: **Commercial Lending**
-- Receivables: $5,205,722 total · **$998,646 overdue (19.2%)** · $1,784,675 unpaid at 90+ days
-- Forecast Jan–Mar 2026 revenue: $1.76M / $1.80M / $1.82M (Holt-Winters, 80% interval in `output/forecast_3_month.csv`)
+## What it does
 
-## Run it (5 minutes)
+* Shows the main financial KPIs in one place: revenue, expenses, net profit, and profit margin.
+* Compares performance by department so strong and weak areas are easy to spot.
+* Tracks unpaid receivables by age, with the overdue amount and the 90 plus day amount shown clearly.
+* Compares actual revenue against budget.
+* Forecasts the next three months of revenue, expenses, and profit using Holt-Winters exponential smoothing in Python.
+* Produces a short management summary with the main risks and recommended actions.
+* Checks every calculation with automated validation before the numbers are used.
+
+## Headline results (simulated data)
+
+* Reporting period: January 2024 to December 2025
+* Total revenue: $37,225,724
+* Total expenses: $29,176,840
+* Net profit: $8,048,880 (21.6% margin)
+* Revenue in 2025 was up 14.1% compared with 2024
+* Best profit contributor: Commercial Lending. Fastest growing: Digital Services
+* Receivables: $5,205,722 in total, $998,646 overdue (19.2%), $1,784,675 unpaid at 90 plus days
+* Forecast revenue for January to March 2026: $1,761,217, $1,799,471, and $1,815,039
+
+## How to view the dashboard
+
+Open `index.html` in any browser, or use the GitHub Pages link for this repository. The Year and Department filters at the top update the KPIs and charts.
+
+## How the project is built
+
+* `index.html` is the interactive dashboard.
+* `data/` holds the datasets in CSV form, set up as a star schema with two dimension tables and four fact tables.
+* `python/` holds the code that creates the data, builds the forecast, writes the management summary, and validates the results.
+* `powerbi/` holds the DAX measures, the Power Query code, and the build spec used to recreate the dashboard in Power BI Desktop.
+* `VictorServices_Financial_Data.xlsx` is the Excel workbook. It holds all datasets plus the KPI and forecast sheets.
+* `docs/` holds the architecture notes, user guide, AI configuration notes, and the portfolio case study.
+* `screenshots/` holds chart images from the project.
+* `output/` holds the forecast file, the KPI pack, and the management summary.
+
+## Run the Python code
+
 ```bash
 pip install -r requirements.txt
-python python/generate_data.py          # rebuilds data/ (seeded, reproducible)
-python python/forecast_and_ai.py        # forecast + AI/fallback summary -> output/
-python python/validate.py               # 10 checks — must all PASS
-python python/build_workbook_and_charts.py  # Excel workbook + chart PNGs
+python python/generate_data.py
+python python/forecast_and_ai.py
+python python/validate.py
+python python/build_workbook_and_charts.py
 ```
-AI (optional): set `OPENAI_API_KEY` in your environment (see `.env.example`). No key = offline rule-based fallback summary, clearly labelled. **Keys are never in source code.**
 
-## Power BI
-Open Power BI Desktop (free, Windows) → Get Data → the 6 CSVs in `data/` (+ `output/forecast_3_month.csv`) → relate on `DateKey`/`DeptKey` (see `docs/ARCHITECTURE.md`) → paste measures from `powerbi/DAX_Measures.dax` → apply the page spec in `powerbi/POWERBI_BUILD_SPEC.md` → Save As `VictorServices_BI_Dashboard.pbix`.
-> Honest limitation: a `.pbix` is a proprietary binary that can only be saved by Power BI Desktop — it cannot be generated on this Linux environment. Everything needed to produce it in ~15 minutes is in `powerbi/`, and the interactive web dashboard in this repo delivers the same pages/filters in the meantime.
+Validation runs 10 checks, including that revenue minus expenses equals net profit on every row, that budget and financial tables use the same keys, and that the forecast range is in the right order. All 10 checks pass on the current data.
 
-## Structure
-`data/` CSV datasets · `python/` generation, forecasting, AI, validation · `powerbi/` DAX + Power Query + build spec · `output/` forecast, KPI pack, AI summary · `screenshots/` chart images · `docs/` architecture, user guide, AI config, case study · `VictorServices_Financial_Data.xlsx` workbook (8 sheets)
+## Tools used
 
-## Pages
-1. Executive — KPI cards, revenue/expense/profit trend, forecast
-2. Profitability — department comparison, margins
-3. Receivables — ageing, overdue, top exposure
-4. Budget vs Actual — variance by month/department
-5. Operations & Forecast — collection days, CEI, satisfaction, uptime + forecast table
+Power BI (data model, DAX, Power Query), Python (pandas, NumPy, statsmodels, matplotlib, openpyxl), Excel, and the OpenAI API for the management summary. The API key is read from an environment variable only and is never stored in the code. Without a key, the summary step uses a clearly labelled offline fallback, so the project still runs end to end.
+
+## Power BI note
+
+A .pbix file can only be saved from Power BI Desktop on Windows. The files in `powerbi/` contain everything needed to build it: import the CSV files, connect the tables on DateKey and DeptKey, paste in the DAX measures, and follow the page spec.
+
+## Author
+
+Victor Espanioli, Calgary, AB. Accounts receivable, collections, and financial operations.
