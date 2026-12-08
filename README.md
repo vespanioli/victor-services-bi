@@ -67,6 +67,5 @@ This was an opportunity to work with financial datasets, explore forecasting met
 Author
 
 Victor Espanioli
-Calgary, Alberta, Canada
 
 GitHub: https://github.com/vespanioli
