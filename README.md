@@ -1,65 +1,72 @@
-# Victor Services: Business Intelligence Dashboard
+Victor Services – Financial Reporting Dashboard
 
-A business intelligence project built by Victor Espanioli (Calgary, AB). It turns 24 months of financial data into a working dashboard with revenue, profit, department performance, receivables, budget comparison, and a three month forecast.
+An independent business intelligence project built around a fictional financial services company.
 
-All data in this project is simulated. Victor Services is a fictional company, and no real clients, accounts, or financial results are used.
+I wanted to build something that brings together the kind of reporting commonly used in finance and operations: revenue, expenses, profitability, department performance, budgets and outstanding receivables.
 
-## What it does
+The project uses two years of simulated financial data (January 2024 – December 2025) and presents the results through an interactive dashboard.
 
-* Shows the main financial KPIs in one place: revenue, expenses, net profit, and profit margin.
-* Compares performance by department so strong and weak areas are easy to spot.
-* Tracks unpaid receivables by age, with the overdue amount and the 90 plus day amount shown clearly.
-* Compares actual revenue against budget.
-* Forecasts the next three months of revenue, expenses, and profit using Holt-Winters exponential smoothing in Python.
-* Produces a short management summary with the main risks and recommended actions.
-* Checks every calculation with automated validation before the numbers are used.
+Note: Victor Services is fictional. All company information, transactions and financial figures are simulated.
 
-## Headline results (simulated data)
+Dashboard overview
 
-* Reporting period: January 2024 to December 2025
-* Total revenue: $37,225,724
-* Total expenses: $29,176,840
-* Net profit: $8,048,880 (21.6% margin)
-* Revenue in 2025 was up 14.1% compared with 2024
-* Best profit contributor: Commercial Lending. Fastest growing: Digital Services
-* Receivables: $5,205,722 in total, $998,646 overdue (19.2%), $1,784,675 unpaid at 90 plus days
-* Forecast revenue for January to March 2026: $1,761,217, $1,799,471, and $1,815,039
+The dashboard covers several areas of the business:
 
-## How to view the dashboard
+* Financial performance – Revenue, expenses, net profit and profit margin.
+* Department reporting – A comparison of financial performance across departments.
+* Accounts receivable – Outstanding balances, overdue accounts and ageing categories.
+* Budget tracking – Actual revenue compared with budgeted revenue.
+* Forecasting – A three-month forecast of revenue, expenses and profit.
+* Management reporting – A summary of the main financial results and areas requiring attention.
 
-Open `index.html` in any browser, or use the GitHub Pages link for this repository. The Year and Department filters at the top update the KPIs and charts.
+Some of the results
 
-## How the project is built
+The figures below come from the simulated dataset used in the project.
 
-* `index.html` is the interactive dashboard.
-* `data/` holds the datasets in CSV form, set up as a star schema with two dimension tables and four fact tables.
-* `python/` holds the code that creates the data, builds the forecast, writes the management summary, and validates the results.
-* `powerbi/` holds the DAX measures, the Power Query code, and the build spec used to recreate the dashboard in Power BI Desktop.
-* `VictorServices_Financial_Data.xlsx` is the Excel workbook. It holds all datasets plus the KPI and forecast sheets.
-* `docs/` holds the architecture notes, user guide, AI configuration notes, and the portfolio case study.
-* `screenshots/` holds chart images from the project.
-* `output/` holds the forecast file, the KPI pack, and the management summary.
+Metric	Result
+Total revenue	$37.23M
+Total expenses	$29.18M
+Net profit	$8.05M
+Profit margin	21.6%
+Revenue growth (2025)	14.1%
+Outstanding receivables	$5.21M
+Overdue receivables	$998.6K
 
-## Run the Python code
+Revenue increased by 14.1% in 2025 compared with the previous year. The receivables report also highlights balances that have remained unpaid for extended periods.
 
-```bash
-pip install -r requirements.txt
-python python/generate_data.py
-python python/forecast_and_ai.py
-python python/validate.py
-python python/build_workbook_and_charts.py
-```
+Forecasting
 
-Validation runs 10 checks, including that revenue minus expenses equals net profit on every row, that budget and financial tables use the same keys, and that the forecast range is in the right order. All 10 checks pass on the current data.
+The project includes a three-month forecast for January to March 2026.
 
-## Tools used
+The forecast uses Holt-Winters exponential smoothing through Python’s statsmodels library.
 
-Power BI (data model, DAX, Power Query), Python (pandas, NumPy, statsmodels, matplotlib, openpyxl), Excel, and the OpenAI API for the management summary. The API key is read from an environment variable only and is never stored in the code. Without a key, the summary step uses a clearly labelled offline fallback, so the project still runs end to end.
+The purpose is to demonstrate how historical financial information can be used to estimate future performance and support planning.
 
-## Power BI note
+Tools and technologies
 
-A .pbix file can only be saved from Power BI Desktop on Windows. The files in `powerbi/` contain everything needed to build it: import the CSV files, connect the tables on DateKey and DeptKey, paste in the DAX measures, and follow the page spec.
+* Power BI – Reporting, data modelling and visualization.
+* Excel – Financial data and supporting calculations.
+* Python – Data processing, forecasting and validation.
+* Pandas / NumPy – Working with financial datasets.
+* SQL / DAX / Power Query – Reporting and data analysis concepts, where implemented.
 
-## Author
+An OpenAI API integration is also used for generating a management summary. An offline fallback is available.
 
-Victor Espanioli, Calgary, AB. Accounts receivable, collections, and financial operations.
+Viewing the project
+
+Open index.html in a web browser to explore the dashboard.
+
+The dashboard includes Year and Department filters that allow the displayed figures and charts to be changed.
+
+Why I built it
+
+My background is in accounts receivable, collections and financial operations. I wanted to work on a project that connects that experience with business intelligence and financial reporting.
+
+This was an opportunity to work with financial datasets, explore forecasting methods and build a dashboard that brings different areas of financial performance together.
+
+Author
+
+Victor Espanioli
+Calgary, Alberta, Canada
+
+GitHub: https://github.com/vespanioli
